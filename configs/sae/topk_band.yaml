@@ -1,0 +1,24 @@
+_target_: src.model.sae_module.plSAE
+sae_type: "band_topk"
+loss_type: "mse_auxk"
+optimizer_type: "adam"
+lr: ${sae_lr}
+num_samples: 4500000
+resample_every_n_epochs: 100 # 100 Equivalent to NO resampling or 1 for resampling at each epoch
+resample_batch_size: 256
+bind_init: True
+# name_class: {0: "background", 1: "TC",  2: "AR"}
+depth_scale_shift: 0
+geo_class: False
+use_loan: False
+json_path: null
+
+sae_kwargs:
+  input_shape: ${input_shape}
+  nb_concepts : ${nb_concepts}
+  top_k: ${nb_k}
+  n_bands: 9
+  device: ${oc.select:device, "cpu"}
+
+criterion_kwargs:
+  penalty: 0.01

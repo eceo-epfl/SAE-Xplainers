@@ -1,0 +1,108 @@
+# @package _global_
+
+# specify here default configuration
+# order of defaults determines the order in which configs override each other
+defaults:
+  - _self_
+  - datamodule: climatenet.yaml
+  - model: climax_clim_proto.yaml
+  - white_box: skope.yaml
+  - callbacks: default.yaml
+  - logger: wandb.yaml # set logger here or use command line (e.g. `python train.py logger=tensorboard`)
+  - trainer: default.yaml # NOT NECESSARY
+  - trainer_sae: default.yaml # NOT NECESSARY
+  - paths: default.yaml
+  - extras: default.yaml
+  - hydra: default.yaml
+
+  # experiment configs allow for version control of specific hyperparameters
+  # e.g. best hyperparameters for given model and datamodule
+  - experiment: null
+
+  # config for hyperparameter optimization
+  - hparams_search: null
+
+  # optional local config for machine/user specific settings
+  # it's optional since it doesn't need to exist and is excluded from version control
+  - optional local: default.yaml
+
+  # debugging config (enable through command line, e.g. `python train.py debug=default)
+  - debug: null
+
+# task name, determines output directory path
+task_name: "train-post-white-box-clim"
+
+min_epochs: 1 # NOT USED
+warmup_epochs: 10 # NOT USED
+max_epochs: 100 # NOT USED
+train_img_size: null
+
+ds_path : ${oc.env:CLIM_DATASET_PATH}
+
+# Prepping Data
+mode_data: "disk"
+label_down:
+  - 192
+  - 288
+output_sae_dir: "clim-proto-climax-2026-01-09_15-45-05"
+output_raw_dir: "climatenet-sae-2026-02-14_14-50-24"
+train_codes_path: "${paths.data_dir}${output_sae_dir}/train-codes.npy"
+val_codes_path: "${paths.data_dir}${output_sae_dir}/val-codes.npy"
+test_codes_path: "${paths.data_dir}${output_sae_dir}/test-codes.npy"
+train_raw_path: "${paths.data_dir}${output_raw_dir}/train${spatial_suffix:${spatial_mode}}-raw-down.npy"
+val_raw_path: "${paths.data_dir}${output_raw_dir}/val${spatial_suffix:${spatial_mode}}-raw-down.npy"
+test_raw_path: "${paths.data_dir}${output_raw_dir}/test${spatial_suffix:${spatial_mode}}-raw-down.npy"
+ignore_val: True
+mean_codes_path: null
+min_nan: -1
+zoom_factor: 0.25
+code_ids: null
+spatial_mode: null
+
+# Training Args:
+mode_split: "train-val-test"
+mode_training: "class"
+sample_concept_ids: False
+max_workers: 10
+min_pos_samples_train: 135
+min_pos_samples_eval: 35
+sampling: "top-nn"
+percentile: 99
+output_act_dir: "clim-climax-2026-01-09_15-45-05"
+train_coords_path: "${paths.data_dir}${output_act_dir}/train-loc.npy"
+val_coords_path: "${paths.data_dir}${output_act_dir}/val-loc.npy"
+test_coords_path: "${paths.data_dir}${output_act_dir}/test-loc.npy"
+coords_shift: True
+
+input_vars:
+  [
+    "TMQ", "U850", "V850", "PSL"
+  ]
+
+positional_vars: ['lat', 'lon'] # Added to match ClimaX instead of cos/sin
+log_transform_vars: []
+
+# How many weeks ahead to predict the target (!!! POSITIVE VALUES !!!)
+target_shift : 0
+hrs_each_step: 0
+
+# tags to help you identify your experiments
+# you can overwrite this in experiment configs
+# overwrite from command line with `python train.py tags="[first_tag, second_tag]"`
+# appending lists from command line is currently not supported :(
+# https://github.com/facebookresearch/hydra/issues/1547
+tags: ["dev"]
+
+# set False to skip model training
+train: True
+
+# evaluate on test set, using best model weights achieved during training
+# lightning chooses best weights based on the metric specified in checkpoint callback
+test: True
+
+# simply provide checkpoint path to resume training
+proto_path: "train-climax-proto/runs/2026-05-10_20-39-37/checkpoints/epoch_009.ckpt"
+ckpt_path_proto: "${paths.log_dir}${proto_path}"
+
+# seed for random number generators in pytorch, numpy and python.random
+seed: 42

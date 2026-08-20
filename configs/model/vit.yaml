@@ -1,0 +1,29 @@
+_target_: src.downstream.module.FireForecastModule
+net:
+  _target_: src.downstream.vit_arch.ViTWrapper
+  default_vars:
+    - ${input_vars}
+    - ${positional_vars}
+  model_name: "vit_base_patch8_224"
+  img_size: [80, 80]
+  patch_size: 4
+  in_channels: 14
+  pretrained: False
+  decoder_depth: 2
+  num_classes: 2
+
+hrs_each_step: ${hrs_each_step}
+sea_masked: False
+loss: "ce"
+mult_decay: False
+optimizer_type: "adamw" # ClimaX
+scheduler_type: "linear_warmup_cosine_annealing" # ClimaX
+lr_type: null
+lr: 1e-5
+beta_1: 0.9 # all below based on Climate Projection in ClimaX
+beta_2: 0.999
+weight_decay: 1e-5
+warmup_epochs: ${warmup_epochs}
+max_epochs: ${max_epochs}
+warmup_start_lr: 1e-8
+eta_min: 1e-8

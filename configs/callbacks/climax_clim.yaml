@@ -1,0 +1,19 @@
+defaults:
+  - model_checkpoint.yaml
+  - _self_
+
+add_metric_aggs:
+  _target_: televit.src.callbacks.wandb_callbacks.AddMetricAggs
+  metrics: ["val/loss", "val/mean_iou"]
+  aggs: ["min", "max"]
+
+model_checkpoint:
+  dirpath: ${paths.output_dir}/checkpoints
+  filename: "epoch_{epoch:03d}"
+  monitor: "val/mean_iou"
+  mode: "max"
+  save_last: True
+  auto_insert_metric_name: False
+
+rich_progress_bar:
+  _target_: pytorch_lightning.callbacks.RichProgressBar

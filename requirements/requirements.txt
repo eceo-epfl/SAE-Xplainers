@@ -1,0 +1,71 @@
+# Extension of televit requirements
+
+-e .
+-e televit
+-e ClimaX
+
+# --------- pytorch --------- #
+torch==2.5.1+cu121
+torchaudio==2.5.1+cu121
+torchmetrics==0.9.3
+torchsummary==1.5.1
+torchvision==0.20.1+cu121
+pytorch-lightning==2.2.0
+
+# --------- hydra --------- #
+hydra-core==1.2.0
+hydra-colorlog==1.2.0
+hydra-optuna-sweeper==1.2.0
+
+# --------- loggers --------- #
+wandb==0.19.8
+
+# --------- TeleViT others --------- #
+pyrootutils==1.0.4     # standardizing the project root setup
+pre-commit==4.2.0     # hooks for applying linters on commit
+rich==13.9.4            # beautiful text formatting in terminal
+pytest==8.3.5          # tests
+# sh            # for running bash commands in some tests (linux/macos only)
+
+# --------- TeleViT more --------- #
+tqdm==4.67.1
+xarray==2024.7.0
+netCDF4==1.7.2
+xbatcher==0.4.0
+zarr==2.18.2
+pandas==2.2.3
+einops==0.8.1
+einops-exts==0.0.4
+dask==2025.9.1
+segmentation_models_pytorch==0.4.0
+matplotlib==3.10.1
+torchsummary==1.5.1
+timm==1.0.15
+scikit-learn==1.6.1
+seaborn==0.13.2
+Bottleneck==1.4.2
+
+# --------- ClimaX Others --------- #
+
+# --------- XAI Extension --------- #
+numpy==2.1.2
+scikit-image==0.24.0
+scipy==1.15.2
+Overcomplete==0.2.8
+imodels==2.0.0
+umap-learn==0.5.9.post2
+imbalanced-learn==0.12.4
+geopandas==1.1.1
+huggingface-hub==0.29.3
+omegaconf==2.3.0
+# opencv-python==4.11.0.86
+# tensorboard==2.20.0
+# tensorboard-data-server==0.7.2
+plotly==6.2.0
+Cartopy==0.24.1
+# shapely==2.1.2
+# pointpats==2.5.2
+esda==2.7.0
+libpysal==4.13.0
+networkx==3.3
+pot==0.9.5

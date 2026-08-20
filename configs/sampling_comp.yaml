@@ -1,0 +1,118 @@
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+
+defaults:
+  - _self_
+  - paths: default
+
+
+runs:
+  - "${paths.log_dir}/train-post-white-box/runs/2026-02-15_23-54-57"
+  - "${paths.log_dir}/train-post-white-box/runs/2026-03-01_00-58-47"
+  - "${paths.log_dir}/train-post-white-box/runs/2026-03-03_23-17-16"
+
+eps: 0.05
+stats_path: "${paths.stats_dir}seasfire-stats.json"
+top_k: 103
+base_vars: [
+    'lst_day',
+    'mslp',
+    'ndvi',
+    'pop_dens',
+    'rel_hum',
+    'ssrd',
+    'sst',
+    'swvl1',
+    't2m_mean',
+    'tp',
+    'vpd',
+    'ws10',
+    'lat',
+    'lon'
+  ]
+
+input_vars: [
+    # Original variables
+    'lst_day',
+    'mslp',
+    'ndvi',
+    'pop_dens',
+    'rel_hum',
+    'ssrd',
+    'sst',
+    'swvl1',
+    't2m_mean',
+    'tp',
+    'vpd',
+    'ws10',
+    'lat',
+    'lon',
+
+    # Mean
+    'lst_day_mean',
+    'mslp_mean',
+    'ndvi_mean',
+    'pop_dens_mean',
+    'rel_hum_mean',
+    'ssrd_mean',
+    'sst_mean',
+    'swvl1_mean',
+    't2m_mean_mean',
+    'tp_mean',
+    'vpd_mean',
+    'ws10_mean',
+    'lat_mean',
+    'lon_mean',
+
+    # Max
+    'lst_day_max',
+    'mslp_max',
+    'ndvi_max',
+    'pop_dens_max',
+    'rel_hum_max',
+    'ssrd_max',
+    'sst_max',
+    'swvl1_max',
+    't2m_mean_max',
+    'tp_max',
+    'vpd_max',
+    'ws10_max',
+    'lat_max',
+    'lon_max',
+
+    # Min
+    'lst_day_min',
+    'mslp_min',
+    'ndvi_min',
+    'pop_dens_min',
+    'rel_hum_min',
+    'ssrd_min',
+    'sst_min',
+    'swvl1_min',
+    't2m_mean_min',
+    'tp_min',
+    'vpd_min',
+    'ws10_min',
+    'lat_min',
+    'lon_min'
+  ]
+
+test_data:
+  codes: "${paths.data_dir}/sae-2025-12-15_17-52-22/test-codes.npy"
+  labels: "${paths.data_dir}/rerun-climax-2025-07-02_00-04-05/test-labels.npy"
+
+patterns:
+  - ["X10",">"]
+  - ["X9","<="]
+  - ["X4","<="]
+  - ["X24",">"]
+  - ["X23","<="]
+  - ["X18","<="]
+  - ["X38",">"]
+  - ["X37","<="]
+  - ["X32","<="]
+  - ["X46",">"]
+  - ["X51","<="]
+  - ["X52","<="]

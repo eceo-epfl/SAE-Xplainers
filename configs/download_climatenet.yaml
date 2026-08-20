@@ -1,0 +1,22 @@
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+
+defaults:
+  - _self_
+  - paths: default
+
+timeout: 600
+chunk_size: 1048576   # 1 MB
+
+datasets:
+  train:
+    base_url: "https://portal.nersc.gov/project/ClimateNet/climatenet_new/train/"
+    file_list: "${paths.data_dir}/climatenet/train.txt"
+    output_dir: "${paths.data_dir}/climatenet/train"
+
+  test:
+    base_url: "https://portal.nersc.gov/project/ClimateNet/climatenet_new/test/"
+    file_list: "${paths.data_dir}/climatenet/test.txt"
+    output_dir: "${paths.data_dir}/climatenet/test"

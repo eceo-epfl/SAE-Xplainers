@@ -1,0 +1,43 @@
+_target_: src.proto.module_proto.ProtoFireForecastModule
+proto:
+  _target_: src.proto.ppnet.PPNet
+  features:
+    _target_: src.downstream.arch.ClimaX
+    default_vars:
+      - ${input_vars}
+      - ${positional_vars}
+    img_size: [80, 80]
+    patch_size: 4
+    embed_dim: 1024
+    depth: 8
+    decoder_depth: 2
+    num_heads: 16
+    mlp_ratio: 4
+    drop_path: 0.1
+    drop_rate: 0.1
+    parallel_patch_embed: False
+    num_classes: 2
+  prototype_shape: [40, 1024, 1, 1]
+  num_classes: 2
+  init_weights: True
+  prototype_activation_function: "linear"
+
+
+training_phase: 0
+hrs_each_step: ${hrs_each_step}
+sea_masked: False
+loss: "ce"
+mult_decay: True
+optimizer_type: "adam"
+scheduler_type: null
+lr_adjusted_factor: 0.2
+lr: 5e-4
+beta_1: 0.9
+beta_2: 0.999
+weight_decay: 1e-5
+warmup_epochs: ${warmup_epochs}
+max_epochs: ${max_epochs}
+warmup_start_lr: 1e-8
+eta_min: 1e-8
+loss_weight_kld: 0.25
+loss_weight_l1: 1e-4

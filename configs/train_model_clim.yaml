@@ -1,0 +1,129 @@
+# specify here default configuration
+# order of defaults determines the order in which configs override each other
+defaults:
+  - _self_
+  - datamodule: climatenet.yaml
+  - model: climax_clim.yaml
+  - callbacks: climax_clim.yaml
+  - logger: wandb.yaml # set logger here or use command line (e.g. `python train.py logger=tensorboard`)
+  - trainer: climatenet.yaml
+  - paths: default.yaml
+  - extras: default.yaml
+  - hydra: default.yaml
+
+  # experiment configs allow for version control of specific hyperparameters
+  # e.g. best hyperparameters for given model and datamodule
+  - experiment: null
+
+  # config for hyperparameter optimization
+  - hparams_search: null
+
+  # optional local config for machine/user specific settings
+  # it's optional since it doesn't need to exist and is excluded from version control
+  - optional local: default.yaml
+
+  # debugging config (enable through command line, e.g. `python train.py debug=default)
+  - debug: null
+
+# task name, determines output directory path
+task_name: "train-climax-climatenet"
+
+min_epochs: 1
+warmup_epochs: 10
+max_epochs: 100
+train_img_size: 768
+
+ds_path : ${oc.env:CLIM_DATASET_PATH}
+
+input_vars:
+  [
+    "TMQ", "U850", "V850", "PSL"
+  ]
+
+positional_vars: ['lat', 'lon']
+log_transform_vars: []
+
+pretrained_path: ${paths.models_dir}1.40625deg.ckpt
+pretrained_vars: [
+  "land_sea_mask",
+  "orography",
+  "lattitude",
+  "2m_temperature",
+  "10m_u_component_of_wind",
+  "10m_v_component_of_wind",
+  "geopotential_50",
+  "geopotential_250",
+  "geopotential_500",
+  "geopotential_600",
+  "geopotential_700",
+  "geopotential_850",
+  "geopotential_925",
+  "u_component_of_wind_50",
+  "u_component_of_wind_250",
+  "u_component_of_wind_500",
+  "u_component_of_wind_600",
+  "u_component_of_wind_700",
+  "u_component_of_wind_850",
+  "u_component_of_wind_925",
+  "v_component_of_wind_50",
+  "v_component_of_wind_250",
+  "v_component_of_wind_500",
+  "v_component_of_wind_600",
+  "v_component_of_wind_700",
+  "v_component_of_wind_850",
+  "v_component_of_wind_925",
+  "temperature_50",
+  "temperature_250",
+  "temperature_500",
+  "temperature_600",
+  "temperature_700",
+  "temperature_850",
+  "temperature_925",
+  "relative_humidity_50",
+  "relative_humidity_250",
+  "relative_humidity_500",
+  "relative_humidity_600",
+  "relative_humidity_700",
+  "relative_humidity_850",
+  "relative_humidity_925",
+  "specific_humidity_50",
+  "specific_humidity_250",
+  "specific_humidity_500",
+  "specific_humidity_600",
+  "specific_humidity_700",
+  "specific_humidity_850",
+  "specific_humidity_925",
+  ]
+
+
+match_vars: {
+  "lat": "lattitude",
+  "TMQ": ["specific_humidity_925", "specific_humidity_850", "specific_humidity_700", "specific_humidity_600", "specific_humidity_500", "specific_humidity_250", "specific_humidity_50"],
+  "U850": "u_component_of_wind_850",
+  "V850": "v_component_of_wind_850",
+  "PSL": ["geopotential_925", "orography"]
+}
+
+# How many weeks ahead to predict the target (!!! POSITIVE VALUES !!!)
+target_shift : 0
+hrs_each_step: 0
+
+# tags to help you identify your experiments
+# you can overwrite this in experiment configs
+# overwrite from command line with `python train.py tags="[first_tag, second_tag]"`
+# appending lists from command line is currently not supported :(
+# https://github.com/facebookresearch/hydra/issues/1547
+tags: ["dev"]
+
+# set False to skip model training
+train: True
+
+# evaluate on test set, using best model weights achieved during training
+# lightning chooses best weights based on the metric specified in checkpoint callback
+test: True
+
+# simply provide checkpoint path to resume training
+ckpt_path: null
+
+# seed for random number generators in pytorch, numpy and python.random
+seed: 42

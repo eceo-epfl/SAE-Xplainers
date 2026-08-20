@@ -1,0 +1,17 @@
+_target_: televit.src.datamodules.seasfire_local_global_datamodule.SeasFireLocalGlobalDataModule
+ds_path: ${ds_path}
+ds_path_global: ''
+input_vars : ${input_vars}
+positional_vars : ${positional_vars}
+log_transform_vars : ${log_transform_vars}
+target : ${target}
+target_shift: ${target_shift}
+batch_size: 128
+patch_size: ${patch_size}
+num_workers: 8
+pin_memory: True
+debug: False
+raw_loc: True
+norm_tp: False
+norm_pos: True
+mode_int: True # For SAE localization based loss

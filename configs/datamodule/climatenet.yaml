@@ -1,0 +1,11 @@
+_target_: src.data.clim_datamodule.ClimateDataModule
+ds_path: ${ds_path}
+input_vars : ${input_vars}
+positional_vars : ${positional_vars}
+log_transform_vars : ${log_transform_vars}
+batch_size: 1
+num_workers: 8
+pin_memory: True
+norm_pos: True
+mode_int: True # For SAE localization based loss
+train_img_size: ${train_img_size}  # e.g., 64 for 64x64 training images

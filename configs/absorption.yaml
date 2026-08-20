@@ -1,0 +1,158 @@
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+
+
+defaults:
+  - _self_
+  - sae: topk_scale.yaml
+  - paths: default.yaml
+
+seed: 42
+sae_lr: 5e-4
+input_shape: 1024
+nb_concepts: 4096
+nb_k: 4
+sae_ckpt_path: "${paths.log_dir}train-sae/runs/2025-12-15_17-52-22/checkpoints/last.ckpt"
+output_name: "absorption-seas"
+min_epochs: 1
+max_epochs: 50
+model_act_path: "${paths.data_dir}rerun-climax-2025-07-02_00-04-05/train-act.npy"
+sae_act_path: "${paths.data_dir}sae-2025-12-15_17-52-22/train-codes.npy"
+coords_path: "${paths.data_dir}rerun-climax-2025-07-02_00-04-05/train-loc.npy"
+raw_data_path:
+  spatial: "${paths.data_dir}sae-2025-12-15_17-52-22/train-attn_stats-raw-down.npy"
+  no_spatial: "${paths.data_dir}sae-2025-12-15_17-52-22/train-raw-down.npy"
+train_size: 1300 # /10
+eval_size: 300 # /10
+coords_shift: False
+
+# Groups Construction
+rules_csv_name: "train-rules/low_nospa_seasfire_rules_scale_topk.csv"  # override this on CLI with just the filename
+rules_path: "${paths.data_dir}${rules_csv_name}"
+comp_to_model:
+  "low":  "${paths.log_dir}train-post-white-box/runs/2026-02-15_23-54-57"
+  "mid": "${paths.log_dir}train-post-white-box/runs/2026-02-17_03-43-48"
+  "high": "${paths.log_dir}train-post-white-box/runs/2026-02-18_05-01-03"
+  "low_spa": "${paths.log_dir}train-post-white-box/runs/2026-04-09_08-58-53"
+  "mid_spa": "${paths.log_dir}train-post-white-box/runs/2026-04-13_09-38-37"
+  "high_spa": "${paths.log_dir}train-post-white-box/runs/2026-04-14_03-34-32"
+
+stats_path: "${paths.stats_dir}seasfire-stats.json"
+base_vars: [
+    'lst_day',
+    'mslp',
+    'ndvi',
+    'pop_dens',
+    'rel_hum',
+    'ssrd',
+    'sst',
+    'swvl1',
+    't2m_mean',
+    'tp',
+    'vpd',
+    'ws10','lat', 'lon']
+input_vars: [
+    # Original variables
+    'lst_day',
+    'mslp',
+    'ndvi',
+    'pop_dens',
+    'rel_hum',
+    'ssrd',
+    'sst',
+    'swvl1',
+    't2m_mean',
+    'tp',
+    'vpd',
+    'ws10',
+    'lat',
+    'lon',
+
+    # Mean
+    'lst_day_mean',
+    'mslp_mean',
+    'ndvi_mean',
+    'pop_dens_mean',
+    'rel_hum_mean',
+    'ssrd_mean',
+    'sst_mean',
+    'swvl1_mean',
+    't2m_mean_mean',
+    'tp_mean',
+    'vpd_mean',
+    'ws10_mean',
+    'lat_mean',
+    'lon_mean',
+
+    # Max
+    'lst_day_max',
+    'mslp_max',
+    'ndvi_max',
+    'pop_dens_max',
+    'rel_hum_max',
+    'ssrd_max',
+    'sst_max',
+    'swvl1_max',
+    't2m_mean_max',
+    'tp_max',
+    'vpd_max',
+    'ws10_max',
+    'lat_max',
+    'lon_max',
+
+    # Min
+    'lst_day_min',
+    'mslp_min',
+    'ndvi_min',
+    'pop_dens_min',
+    'rel_hum_min',
+    'ssrd_min',
+    'sst_min',
+    'swvl1_min',
+    't2m_mean_min',
+    'tp_min',
+    'vpd_min',
+    'ws10_min',
+    'lat_min',
+    'lon_min'
+]
+cooc_th: 0.1
+eps: 0.05
+th_unmatched: 50
+use_train_groups: False
+
+### Probe Training
+batch_size: 256
+probe_params:
+  lr: 1e-2
+  end_lr: 1e-5
+  weight_decay: 1e-4
+  optimizer_name: "Adam"
+
+### L1 Probe Training
+l1_batch_size: 256
+l1_decay: 0.01
+l1_probe_params:
+  lr: 1e-2
+  end_lr: 1e-5
+  weight_decay: 1e-6
+  optimizer_name: "Adam"
+
+### Eval
+eval_model_act_path: ["${paths.data_dir}rerun-climax-2025-07-02_00-04-05/val-act.npy",
+  "${paths.data_dir}rerun-climax-2025-07-02_00-04-05/test-act.npy"]
+eval_sae_act_path: ["${paths.data_dir}sae-2025-12-15_17-52-22/val-codes.npy",
+  "${paths.data_dir}sae-2025-12-15_17-52-22/test-codes.npy"]
+eval_coords_path: ["${paths.data_dir}rerun-climax-2025-07-02_00-04-05/val-loc.npy",
+  "${paths.data_dir}rerun-climax-2025-07-02_00-04-05/test-loc.npy"]
+eval_raw_data_path:
+  spatial: ["${paths.data_dir}sae-2025-12-15_17-52-22/val-attn_stats-raw-down.npy",
+    "${paths.data_dir}sae-2025-12-15_17-52-22/test-attn_stats-raw-down.npy"]
+  no_spatial: ["${paths.data_dir}sae-2025-12-15_17-52-22/val-raw-down.npy",
+    "${paths.data_dir}sae-2025-12-15_17-52-22/test-raw-down.npy"]
+
+eval_batch_size: 256
+th_f1: 0.2 # 0.03 in SAEBench
+th_cos: 0.

@@ -1,0 +1,8 @@
+[submodule "televit"]
+	path = televit
+	url = git@github.com:hugoporta/televit.git
+	branch = main
+[submodule "ClimaX"]
+	path = ClimaX
+	url = git@github.com:hugoporta/ClimaX.git
+	branch = main

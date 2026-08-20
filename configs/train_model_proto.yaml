@@ -1,0 +1,86 @@
+# specify here default configuration
+# order of defaults determines the order in which configs override each other
+defaults:
+  - _self_
+  - datamodule: seasfire_spatial.yaml
+  - model: climax_proto.yaml
+  - callbacks: climax.yaml
+  - logger: wandb.yaml # set logger here or use command line (e.g. `python train.py logger=tensorboard`)
+  - trainer: default.yaml
+  - paths: default.yaml
+  - extras: default.yaml
+  - hydra: default.yaml
+
+  # experiment configs allow for version control of specific hyperparameters
+  # e.g. best hyperparameters for given model and datamodule
+  - experiment: null
+
+  # config for hyperparameter optimization
+  - hparams_search: null
+
+  # optional local config for machine/user specific settings
+  # it's optional since it doesn't need to exist and is excluded from version control
+  - optional local: default.yaml
+
+  # debugging config (enable through command line, e.g. `python train.py debug=default)
+  - debug: null
+
+# task name, determines output directory path
+task_name: "train-climax-proto"
+
+min_epochs: 1
+warmup_epochs: 10
+max_epochs: 100
+
+ds_path : ${oc.env:DATASET_PATH}
+ds_path_global : ''
+input_vars:
+  [
+    'lst_day',
+    'mslp',
+    'ndvi',
+    'pop_dens',
+    'rel_hum', # Added to match ClimaX
+    'ssrd',
+    'sst',
+    'swvl1',
+    't2m_mean',
+    'tp',
+    'vpd',
+    'ws10' # Added to match ClimaX
+  ]
+
+positional_vars: ['lat', 'lon'] # Added to match ClimaX instead of cos/sin
+log_transform_vars: ['tp', 'pop_dens']
+
+
+patch_size: [1, 80, 80]
+target : 'gwis_ba'
+
+# How many weeks ahead to predict the target (!!! POSITIVE VALUES !!!)
+target_shift : 1
+hrs_each_step: 192
+
+# tags to help you identify your experiments
+# you can overwrite this in experiment configs
+# overwrite from command line with `python train.py tags="[first_tag, second_tag]"`
+# appending lists from command line is currently not supported :(
+# https://github.com/facebookresearch/hydra/issues/1547
+tags: ["dev"]
+
+# set False to skip model training
+train: True
+
+# evaluate on test set, using best model weights achieved during training
+# lightning chooses best weights based on the metric specified in checkpoint callback
+test: True
+
+# simply provide checkpoint path to resume training
+model_path: "train-climax/runs/2025-07-02_00-04-05/checkpoints/epoch_042.ckpt"
+ckpt_path: "${paths.log_dir}${model_path}"
+proto_path: "TBC"
+ckpt_path_proto: "${paths.log_dir}${proto_path}"
+push_prototypes: False
+
+# seed for random number generators in pytorch, numpy and python.random
+seed: 42

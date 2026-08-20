@@ -1,0 +1,11 @@
+_target_: imodels.SkopeRulesClassifier
+
+max_depth: 3
+
+# Skope-specific params
+n_estimators: 3
+max_samples: 0.8
+precision_min: 0.9 # 0.5 Orginally
+recall_min: 0.2 # 0.01 Originaly
+max_depth_duplication: 3
+random_state: ${seed}

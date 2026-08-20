@@ -1,0 +1,40 @@
+_target_: src.downstream.module_clim.ClimateNetModule
+net:
+  _target_: src.downstream.arch.ClimaX
+  default_vars:
+    - ${input_vars}
+    - ${positional_vars}
+  img_size:
+    - ${train_img_size}
+    - ${train_img_size}
+  patch_size: 4
+  embed_dim: 1024
+  depth: 8
+  decoder_depth: 2
+  num_heads: 16
+  mlp_ratio: 4
+  drop_path: 0.1
+  drop_rate: 0.1
+  parallel_patch_embed: False
+  num_classes: 3
+
+pretrained_path: ${pretrained_path}
+pretrained_vars: ${pretrained_vars}
+match_vars: ${match_vars}
+init_method: "mean"
+hrs_each_step: ${hrs_each_step}
+sea_masked: False
+loss: "ce-dice"
+mult_decay: True
+optimizer_type: "adamw" # ClimaX
+scheduler_type: "linear_warmup_cosine_annealing" # ClimaX
+lr_type: "adjusted"
+lr_adjusted_factor: 0.2 # based on SeasFire best model
+lr: 5e-4 # Climate Projection in ClimaX
+beta_1: 0.9
+beta_2: 0.999
+weight_decay: 1e-5
+warmup_epochs: ${warmup_epochs}
+max_epochs: ${max_epochs}
+warmup_start_lr: 1e-8
+eta_min: 1e-8

@@ -1,0 +1,181 @@
+# @package _global_
+
+# specify here default configuration
+# order of defaults determines the order in which configs override each other
+defaults:
+  - _self_
+  - datamodule: seasfire_spatial.yaml
+  - model: climax.yaml
+  - sae: topk.yaml
+  - callbacks: default.yaml
+  - logger: wandb.yaml # set logger here or use command line (e.g. `python train.py logger=tensorboard`)
+  - trainer: default.yaml
+  - trainer_sae: default.yaml
+  - paths: default.yaml
+  - extras: default.yaml
+  - hydra: default.yaml
+
+  # experiment configs allow for version control of specific hyperparameters
+  # e.g. best hyperparameters for given model and datamodule
+  - experiment: null
+
+  # config for hyperparameter optimization
+  - hparams_search: null
+
+  # optional local config for machine/user specific settings
+  # it's optional since it doesn't need to exist and is excluded from version control
+  - optional local: default.yaml
+
+  # debugging config (enable through command line, e.g. `python train.py debug=default)
+  - debug: null
+
+# task name, determines output directory path
+task_name: "train-sae"
+
+min_epochs: 1 # NOT USED
+warmup_epochs: 10 # NOT USED
+max_epochs: 100 # NOT USED
+
+ds_path : ${oc.env:DATASET_PATH}
+ds_path_global : "" # Add Global dataset path 1 deg will complexify the rule-based search space
+
+# Activation Data
+mode_data: "disk"
+label_down:
+  - 20
+  - 20
+output_act_dir: "rerun-climax-2025-07-02_00-04-05"
+train_npy_path: "${paths.data_dir}${output_act_dir}/train-act.npy"
+train_loc_path: "${paths.data_dir}${output_act_dir}/train-loc.npy"
+train_label_path: "${paths.data_dir}${output_act_dir}/train-labels.npy"
+val_npy_path: "${paths.data_dir}${output_act_dir}/val-act.npy"
+val_loc_path: "${paths.data_dir}${output_act_dir}/val-loc.npy"
+val_label_path: "${paths.data_dir}${output_act_dir}/val-labels.npy"
+test_npy_path: "${paths.data_dir}${output_act_dir}/test-act.npy"
+test_loc_path: "${paths.data_dir}${output_act_dir}/test-loc.npy"
+test_label_path: "${paths.data_dir}${output_act_dir}/test-labels.npy"
+use_weighted_sampler: False
+
+
+# SAE Arguments
+test_only: False
+input_shape: 1024
+nb_concepts: 4096
+nb_k: 4
+sae_lr: 5e-4
+sae_batch_size: 256
+sae_min_epochs: 1
+sae_max_epochs: 10
+sae_ckpt_path: null
+
+input_vars:
+  [
+    "lst_day",
+    "mslp",
+    "ndvi",
+    "pop_dens",
+    "rel_hum", # Added to match ClimaX
+    "ssrd",
+    "sst",
+    "swvl1",
+    "t2m_mean",
+    "tp",
+    "vpd",
+    "ws10" # Added to match ClimaX
+  ]
+
+positional_vars: ["lat", "lon"] # Added to match ClimaX instead of cos/sin
+log_transform_vars: [tp, pop_dens]
+
+pretrained_path: null
+pretrained_vars: [
+  "land_sea_mask",
+  "orography",
+  "lattitude",
+  "2m_temperature",
+  "10m_u_component_of_wind",
+  "10m_v_component_of_wind",
+  "geopotential_50",
+  "geopotential_250",
+  "geopotential_500",
+  "geopotential_600",
+  "geopotential_700",
+  "geopotential_850",
+  "geopotential_925",
+  "u_component_of_wind_50",
+  "u_component_of_wind_250",
+  "u_component_of_wind_500",
+  "u_component_of_wind_600",
+  "u_component_of_wind_700",
+  "u_component_of_wind_850",
+  "u_component_of_wind_925",
+  "v_component_of_wind_50",
+  "v_component_of_wind_250",
+  "v_component_of_wind_500",
+  "v_component_of_wind_600",
+  "v_component_of_wind_700",
+  "v_component_of_wind_850",
+  "v_component_of_wind_925",
+  "temperature_50",
+  "temperature_250",
+  "temperature_500",
+  "temperature_600",
+  "temperature_700",
+  "temperature_850",
+  "temperature_925",
+  "relative_humidity_50",
+  "relative_humidity_250",
+  "relative_humidity_500",
+  "relative_humidity_600",
+  "relative_humidity_700",
+  "relative_humidity_850",
+  "relative_humidity_925",
+  "specific_humidity_50",
+  "specific_humidity_250",
+  "specific_humidity_500",
+  "specific_humidity_600",
+  "specific_humidity_700",
+  "specific_humidity_850",
+  "specific_humidity_925",
+  ]
+
+
+match_vars: {
+  "lat": "lattitude",
+  "t2m_mean": "2m_temperature",
+  "lst_day": "2m_temperature",
+  "ws10": ["10m_u_component_of_wind", "10m_v_component_of_wind"],
+  "rel_hum": "relative_humidity_925",
+  "vpd": ["relative_humidity_925", "2m_temperature"],
+  "mslp": "geopotential_925",
+  "sst": ["2m_temperature", "land_sea_mask"],
+}
+
+
+patch_size: [1, 80, 80]
+target : "gwis_ba"
+
+# How many weeks ahead to predict the target (!!! POSITIVE VALUES !!!)
+target_shift : 1
+hrs_each_step: 192
+
+# tags to help you identify your experiments
+# you can overwrite this in experiment configs
+# overwrite from command line with `python train.py tags="[first_tag, second_tag]"`
+# appending lists from command line is currently not supported :(
+# https://github.com/facebookresearch/hydra/issues/1547
+tags: ["dev"]
+
+# set False to skip model training
+train: True
+
+# evaluate on test set, using best model weights achieved during training
+# lightning chooses best weights based on the metric specified in checkpoint callback
+test: True
+
+# simply provide checkpoint path to resume training
+model_path: "train-climax/runs/2025-07-02_00-04-05/checkpoints/epoch_042.ckpt"
+ckpt_path: "${paths.log_dir}${model_path}"
+
+# seed for random number generators in pytorch, numpy and python.random
+seed: 42

@@ -1,0 +1,23 @@
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+
+defaults:
+  - _self_
+  - paths: default.yaml
+
+threshold: 0.01
+
+output_dir: "${paths.log_dir}train-post-white-box/rules"
+out_name: "seas-geotopk"
+
+runs:
+  low: "${paths.log_dir}train-post-white-box/runs/2026-02-15_23-54-57"
+  mid: "${paths.log_dir}train-post-white-box/runs/2026-02-17_03-43-48"
+  high: "${paths.log_dir}train-post-white-box/runs/2026-02-18_05-01-03"
+  low_spa: "${paths.log_dir}train-post-white-box/runs/2026-04-09_08-58-53"
+  mid_spa: "${paths.log_dir}train-post-white-box/runs/2026-04-13_09-38-37"
+  high_spa: "${paths.log_dir}train-post-white-box/runs/2026-04-14_03-34-32"
+
+metric_file: concept_metrics.json

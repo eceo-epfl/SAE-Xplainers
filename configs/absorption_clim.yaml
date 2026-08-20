@@ -1,0 +1,110 @@
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+
+
+defaults:
+  - _self_
+  - sae: topk_scale.yaml
+  - paths: default.yaml
+
+seed: 42
+sae_lr: 5e-6
+input_shape: 1024
+nb_concepts: 4096
+nb_k: 4
+sae_ckpt_path: "${paths.log_dir}train-sae-clim/runs/2026-02-14_14-50-24/checkpoints/epoch_036.ckpt"
+output_name: "absorption-clim"
+min_epochs: 1
+max_epochs: 50
+model_act_path: "${paths.data_dir}clim-climax-2026-01-09_15-45-05/train-act.npy"
+sae_act_path: "${paths.data_dir}climatenet-sae-2026-02-14_14-50-24/train-codes.npy"
+coords_path: "${paths.data_dir}clim-climax-2026-01-09_15-45-05/train-loc.npy"
+raw_data_path:
+  spatial: "${paths.data_dir}climatenet-sae-2026-02-14_14-50-24/train-attn_stats-raw-down.npy"
+  no_spatial: "${paths.data_dir}climatenet-sae-2026-02-14_14-50-24/train-raw-down.npy"
+train_size: 135
+eval_size: 35
+coords_shift: True
+
+# Groups Construction
+rules_csv_name: "train-rules/low_nospa_climatenet_rules_scale_topk.csv"
+rules_path: "${paths.data_dir}${rules_csv_name}"
+comp_to_model:
+  "low": "${paths.log_dir}train-post-white-box-clim/runs/2026-02-19_21-38-51"
+  "mid": "${paths.log_dir}train-post-white-box-clim/runs/2026-02-20_09-53-18"
+  "high": "${paths.log_dir}train-post-white-box-clim/runs/2026-02-20_21-09-29"
+  "low_spa": "${paths.log_dir}train-post-white-box-clim/runs/2026-04-17_09-05-16"
+  "mid_spa": "${paths.log_dir}train-post-white-box-clim/runs/2026-04-17_20-59-29"
+  "high_spa": "${paths.log_dir}train-post-white-box-clim/runs/2026-04-18_04-08-29"
+stats_path: "${paths.stats_dir}climatenet-stats-shift.json"
+base_vars: ["TMQ", "U850", "V850", "PSL", "lat", "lon"]
+input_vars: [
+    # Original variables
+    'TMQ',
+    'U850',
+    'V850',
+    'PSL',
+    'lat',
+    'lon',
+
+    # Mean
+    'TMQ_mean',
+    'U850_mean',
+    'V850_mean',
+    'PSL_mean',
+    'lat_mean',
+    'lon_mean',
+
+    # Max
+    'TMQ_max',
+    'U850_max',
+    'V850_max',
+    'PSL_max',
+    'lat_max',
+    'lon_max',
+
+    # Min
+    'TMQ_min',
+    'U850_min',
+    'V850_min',
+    'PSL_min',
+    'lat_min',
+    'lon_min'
+]
+cooc_th: 0.1
+eps: 0.05
+th_unmatched: 50
+use_train_groups: True
+
+### Probe Training
+batch_size: 256
+probe_params:
+  lr: 1e-2
+  end_lr: 1e-5
+  weight_decay: 1e-4
+  optimizer_name: "Adam"
+
+### L1 Probe Training
+l1_batch_size: 256
+l1_decay: 0.01
+l1_probe_params:
+  lr: 1e-2
+  end_lr: 1e-5
+  weight_decay: 1e-6
+  optimizer_name: "Adam"
+
+### Eval
+eval_model_act_path: [
+  "${paths.data_dir}clim-climax-2026-01-09_15-45-05/test-act.npy"]
+eval_sae_act_path: [
+  "${paths.data_dir}climatenet-sae-2026-02-14_14-50-24/test-codes.npy"]
+eval_coords_path: [
+  "${paths.data_dir}clim-climax-2026-01-09_15-45-05/test-loc.npy"]
+eval_raw_data_path:
+  spatial: ["${paths.data_dir}climatenet-sae-2026-02-14_14-50-24/test-attn_stats-raw-down.npy"]
+  no_spatial: ["${paths.data_dir}climatenet-sae-2026-02-14_14-50-24/test-raw-down.npy"]
+eval_batch_size: 256
+th_f1: 0.2 # 0.03 in SAEBench
+th_cos: 0.

@@ -1,0 +1,47 @@
+hydra:
+  run:
+    dir: .
+  output_subdir: null
+
+defaults:
+  - _self_
+  - paths: default
+
+
+path_rules: "${paths.log_dir}train-post-white-box/rules/seas-geotopk_final_rules.csv"
+
+test_data:
+  codes: "${paths.data_dir}/sae-2025-12-15_17-52-22/test-codes.npy"
+  labels: "${paths.data_dir}/rerun-climax-2025-07-02_00-04-05/test-labels.npy"
+
+top_k: 103
+is_proto: false
+n_proto: null
+
+inv_patterns:
+  - ["X10","<="]
+  - ["X9",">"]
+  - ["X4",">"]
+  - ["X24","<="]
+  - ["X23",">"]
+  - ["X18",">"]
+  - ["X38","<="]
+  - ["X37",">"]
+  - ["X32",">"]
+  - ["X46","<="]
+  - ["X51",">"]
+  - ["X52",">"]
+
+patterns:
+  - ["X10",">"]
+  - ["X9","<="]
+  - ["X4","<="]
+  - ["X24",">"]
+  - ["X23","<="]
+  - ["X18","<="]
+  - ["X38",">"]
+  - ["X37","<="]
+  - ["X32","<="]
+  - ["X46",">"]
+  - ["X51","<="]
+  - ["X52","<="]
