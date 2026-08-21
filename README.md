@@ -6,7 +6,7 @@
 This repository contains the code for training ViT and ClimaX backbones, Sparse Autoencoders (SAEs), and SAE-Xplainers, as described in the paper *SAE-Xplainers: Rule-Based Feature Interpretation for Extreme Earth Events*.
 
 
-- 📝📊 The paper is available on [ArXiv](TBC).
+- 📝📊 The paper is available on [ArXiv](https://arxiv.org/abs/2608.20117).
 - 🔨🔬 We provide a tool to investigate ClimaX features on SeasFire and ClimateNet available at this [Demo Link](https://eceo-epfl.github.io/SAE-Xplainers-umap/).
 
 **Overview Framework**
@@ -276,7 +276,13 @@ We also provide for this paper a global model interpretations framework availabl
 The paper is currently under-review to cite please refer to our ArXiv version:
 
 ```
-@article{
-    TBC
+@misc{porta2026saexplainersrulebasedfeatureinterpretation,
+      title={SAE-Xplainers: Rule-Based Feature Interpretation for Extreme Earth Events}, 
+      author={Hugo Porta and Emanuele Dalsasso and Chang Xu and Theo Gnassounou and Devis Tuia},
+      year={2026},
+      eprint={2608.20117},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2608.20117}, 
 }
 ```
